@@ -6,6 +6,8 @@
 
 [OSWorld-Verified, ALFWorld and WebShop: supplied ADM transfer results and three-panel bar figure](ARM_FINAL_RESULTS.md#adm-cross-environment-transfer-20261116).
 
+[Qualitative examples gallery: every teacher, student, live-outcome and minority-pick example figure in one page](ARM_QUALITATIVE_EXAMPLES.md).
+
 [Figures-only gallery: all final-results figures, including historical and supplementary views](ARM_FIGURES.md).
 
 [Alternative palette gallery: salmon ADM and purple accents](ARM_FIGURES_SALMON_ADM.md).
