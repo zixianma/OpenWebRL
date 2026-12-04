@@ -1,0 +1,144 @@
+{
+ "date": "2026-12-04",
+ "what": "MolmoWeb2-4B + LoRA ADM v1 (Luna K=3 labels, 9,388 panels / ~1,125 states, rank 32, 2 epochs, final ckpt), N=5 samples at T0.7/top-p 0.8, greedy ADM pick; 100 steps, 1 run, our tasks, Ai2 harness, our judges (final screenshot; GPT-4o WV/DS, terra OM2W)",
+ "adm": {
+  "overall": {
+   "webvoyager": 0.692,
+   "online_mind2web": 0.6,
+   "deepshop": 0.547,
+   "mean": 0.613
+  },
+  "valid_only": {
+   "webvoyager": 0.698,
+   "online_mind2web": 0.643,
+   "deepshop": 0.558,
+   "mean": 0.633
+  },
+  "successes": {
+   "webvoyager": 412,
+   "online_mind2web": 180,
+   "deepshop": 82
+  },
+  "valid": {
+   "webvoyager": 590,
+   "online_mind2web": 280,
+   "deepshop": 147
+  }
+ },
+ "baseline_100step_2026-12-03": {
+  "overall": {
+   "webvoyager": 0.654,
+   "online_mind2web": 0.557,
+   "deepshop": 0.44,
+   "mean": 0.55
+  },
+  "valid_only": {
+   "webvoyager": 0.658,
+   "online_mind2web": 0.592,
+   "deepshop": 0.446,
+   "mean": 0.565
+  }
+ },
+ "paired_diff_pp": {
+  "webvoyager": [
+   3.9,
+   0.0,
+   7.7
+  ],
+  "online_mind2web": [
+   4.3,
+   -0.7,
+   9.3
+  ],
+  "deepshop": [
+   10.7,
+   2.0,
+   19.3
+  ],
+  "mean": [
+   6.3,
+   2.6,
+   9.9
+  ]
+ },
+ "adm_calls": {
+  "steps": 41257,
+  "called": 36143,
+  "parsed": 36143,
+  "errors": 0
+ },
+ "caveats": [
+  "cross-day vs baseline (Dec 2-3)",
+  "1 run each",
+  "random pick of 5 iid samples = single sample, so the baseline doubles as the random-selection control"
+ ],
+ "jobs": {
+  "evals": [
+   565698,
+   565699,
+   565700,
+   565701
+  ],
+  "training": 565448,
+  "collection": [
+   564654,
+   564836,
+   564837,
+   564838,
+   564839
+  ]
+ },
+ "baseline_counts": {
+  "successes": {
+   "webvoyager": 389,
+   "online_mind2web": 167,
+   "deepshop": 66
+  },
+  "valid": {
+   "webvoyager": 591,
+   "online_mind2web": 282,
+   "deepshop": 148
+  },
+  "total": {
+   "webvoyager": 595,
+   "online_mind2web": 300,
+   "deepshop": 150
+  }
+ },
+ "ai2_judge_baseline_100step": {
+  "note": "Ai2's own judges (all screenshots; WebVoyager/DeepShop GPT-4o on answered episodes, OM2W WebJudge gpt-6-luna since o4-mini is retired); one pass",
+  "overall": {
+   "webvoyager": 0.711,
+   "online_mind2web": 0.393,
+   "deepshop": 0.527
+  },
+  "webvoyager_with_ai2_task_wording": 0.729,
+  "ai2_reported": {
+   "webvoyager": 0.891,
+   "online_mind2web": 0.603,
+   "deepshop": 0.624
+  }
+ },
+ "data": {
+  "states_with_panels": 1125,
+  "panels": 9388,
+  "tasks_train": 613,
+  "tasks_heldout": 25,
+  "train_examples": 19033,
+  "labeller": "gpt-6-luna K=3 lookahead (Recipe 3 k3p prompt), $32.11",
+  "collection": "MolmoWeb2-4B on the 897-task Recipe 3 pool, 80 proposals/state -> 16 panels x 5, up to 10 distinct targets executed + 3 lookahead steps, replay checked"
+ },
+ "training": {
+  "recipe": "LoRA rank 32 / alpha 64, 2 epochs, lr 1e-4, effective batch 16, frozen vision; Ai2 LlamaFactory 9c0b4b3, template qwen3_5",
+  "heldout_loss": {
+   "0.17ep": 0.206,
+   "1.0ep": 0.221,
+   "2.0ep": 0.26
+  }
+ },
+ "compute_h200_hours": {
+  "collection": 8.7,
+  "training": 4.7,
+  "adm_eval": 14.2
+ }
+}

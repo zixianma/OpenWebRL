@@ -2,6 +2,48 @@
 
 Figure labels use **Mean success (%)** for benchmark aggregates and **Success (%)** for individual benchmarks. Validity denominators and benchmark weighting are specified in captions.
 
+<a id="molmoweb2-4b-adm-20261204"></a>
+## MolmoWeb2-4B with its own LoRA ADM: 100 steps, first repeat
+
+**A LoRA ADM trained on MolmoWeb2-4B's own branch panels raises mean overall success from 55.0% to 61.3% (+6.3 pp, paired 95% CI +2.6 to +9.9).** All three benchmarks improve; DeepShop gains most. One run per condition, and the baseline ran the day before (December 3 vs December 4), so site drift is not controlled.
+
+| Benchmark | Baseline valid-only | ADM valid-only | Baseline overall | ADM overall | ADM − baseline, overall (95% CI) |
+|---|---:|---:|---:|---:|---:|
+| WebVoyager | 65.8% | 69.8% | 65.4% | 69.2% | +3.9 (+0.0, +7.7) |
+| Online-Mind2Web | 59.2% | 64.3% | 55.7% | 60.0% | +4.3 (−0.7, +9.3) |
+| DeepShop | 44.6% | 55.8% | 44.0% | 54.7% | +10.7 (+2.0, +19.3) |
+| **Mean** | **56.5%** | **63.3%** | **55.0%** | **61.3%** | **+6.3 (+2.6, +9.9)** |
+
+| Benchmark | Condition | Successes | Valid | Total |
+|---|---|---:|---:|---:|
+| WebVoyager | Baseline | 389 | 591 | 595 |
+| WebVoyager | ADM | 412 | 590 | 595 |
+| Online-Mind2Web | Baseline | 167 | 282 | 300 |
+| Online-Mind2Web | ADM | 180 | 280 | 300 |
+| DeepShop | Baseline | 66 | 148 | 150 |
+| DeepShop | ADM | 82 | 147 | 150 |
+
+Overall success divides successes by all tasks (unfinished or errored episodes count as failures); valid-only divides by valid episodes. Confidence intervals are paired percentile bootstraps over tasks (10,000 resamples; benchmarks resampled independently for the mean). Picking one of five i.i.d. samples at random is distributed like a single sample, so the single-sample baseline doubles as the random-selection control.
+
+[Counts, settings, data and training summary](arm_results/molmoweb2_adm_20261204/summary.json).
+
+<details>
+<summary>Protocol, data, training, ADM behaviour and comparability with Ai2's reported numbers</summary>
+
+**Evaluation.** Ai2's MolmoWeb harness (allenai/molmoweb `9c1b1c0`, `molmoweb2` agent, local Playwright `simple` env, 8 browsers, 100 steps, no reruns) on our exported 595 WebVoyager / 300 Online-Mind2Web / 150 DeepShop tasks, actor `allenai/molmoweb2_4B` at revision `9730f89` served by vLLM 0.19.1 at the harness's T 0.7 / top-p 0.8. With the ADM, each step samples five actor replies from the same request; when they do not all propose the same action, the LoRA (served on the same vLLM) picks one greedily from a Piotr-style selection prompt (last five actions with thoughts, task, URL, screenshot, five candidates). Grading uses our judges on the final screenshot: GPT-4o for WebVoyager and DeepShop, gpt-5.6-terra for Online-Mind2Web.
+
+**Data.** MolmoWeb2-4B branched on the 897-task Recipe 3 training pool (no exact-text overlap with the three benchmarks): 80 proposals per state cut into 16 five-draw panels; up to ten distinct targets executed per state, each followed by three actor lookahead steps, with prefix replays checked by host + path and screenshot dHash. 1,125 states give 9,388 panels with every draw executed, labelled by gpt-6-luna with Recipe 3's K = 3 lookahead (k3p) prompt ($32.11, no refusals). Training uses ties-all examples: 19,033 from 613 tasks, with 25 tasks held out.
+
+**Training.** Recipe 3's LoRA recipe (rank 32, alpha 64, 2 epochs, learning rate 1e-4, effective batch 16, frozen vision tower) on Ai2's LlamaFactory setup (`qwen3_5` template, thinking off, native 1280×720 screenshots). Held-out loss rose in epoch 2 (0.206 at 0.17 epochs, 0.221 at 1 epoch, 0.260 at 2 epochs); the final checkpoint was evaluated.
+
+**ADM behaviour.** 36,143 of 41,257 steps (88%) called the ADM; every reply parsed. It picked candidate 1 in 48% of calls, mostly because duplicate proposals of the most common action usually include the first slot.
+
+**Compute.** Collection 8.7, training 4.7 and ADM evaluation 14.2 H200-hours.
+
+**Comparability with Ai2.** Ai2 reports 89.1% / 60.3% / 62.4% (WebVoyager / Online-Mind2Web / DeepShop) with Browser Use and three judge passes. Re-grading our baseline with Ai2's own judges gives 71.1% / 39.3% / 52.7%. Their WebJudge model, o4-mini, is retired, so Online-Mind2Web used gpt-6-luna, which is much stricter. Rerunning the 81 WebVoyager tasks whose wording differs from Ai2's file raises WebVoyager to 72.9% under their judge. The remaining gap is mostly the browser and harness, so these numbers compare conditions within our setup, not against Ai2's table.
+
+</details>
+
 <a id="adm-architectures-linear-20261115"></a>
 ## ADM architectures with the 23K linear variant
 
