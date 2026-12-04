@@ -4,7 +4,7 @@
 
 ## Decisions where ADM overrules the obvious choice (December 2026)
 
-These examples were mined from three pools under a strict bar. They exclude CAPTCHAs, rate limits and access errors. They also exclude near-identical actions, majority actions any human would reject, outcomes whose judgments look unreliable, and gaps caused by what the actor happened to do later. In each one, most of the actor's sampled proposals take a plausible action, and ADM, or the lookahead labels ADM is trained on, picks a rarer one that turns out to be right. In each screenshot, **purple** marks ADM's pick and **gray** the majority proposal.
+These examples were mined from three pools under a strict bar. They exclude CAPTCHAs, rate limits and access errors. They also exclude near-identical actions, majority actions any human would reject, outcomes whose judgments look unreliable, and gaps caused by what the actor happened to do later. In each one, most of the actor's sampled proposals take a plausible action, and ADM, or the lookahead labels ADM is trained on, picks a rarer one that turns out to be right. In each screenshot, **purple** marks ADM's pick and **gray** the majority proposal. Below each one, a strip shows what happened next on both sides.
 
 **Where the evidence comes from.** Each example names one of these sources:
 - *Live*: real benchmark episodes of the SFT 4B actor with an ADM selector. The outcome counts are other live episodes that reached the identical screen (same task, step and screenshot hash) and executed each action. Their later steps were chosen by different selectors.
@@ -19,6 +19,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 
 ![Carnival duration filter: ADM picks 6–9 Days (1 of 5 proposals); 3 of 5 pick 10+ Days](arm_results/killer_examples_20261204/carnival.jpg)
 
+![carnival: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/carnival-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows one real episode after each action (matched at the identical screen): the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
+
 - **Task (Online-Mind2Web):** "What are the onboard activities of the cheapest cruise, departing from Los Angeles that lasts at least 8 days?"
 - **The decision:** 3 of 5 proposals click **10+ Days**: "10+ days definitely satisfies at least 8 days." ADM (the ADM-4B decoder trained on Luna H = 4 labels) clicks **6–9 Days**, which at first looks like it lets in too-short cruises.
 - **Why ADM is right:** the cheapest qualifying cruise is an 8-day Mexican Riviera sailing from $458. "10+ Days" hides it, so that path confidently reports a 15-day cruise at $1,184.
@@ -28,6 +32,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 #### 2. recreation.gov: the "Enter dates for availability" button is a trap
 
 ![recreation.gov search results: ADM opens the Albion Basin listing (1 of 5); 4 of 5 click "Enter dates for availability"](arm_results/killer_examples_20261204/recreation.jpg)
+
+![recreation: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/recreation-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows one real episode after each action (matched at the identical screen): the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
 
 - **Task (Online-Mind2Web):** "Find the next available date for Albion Basin."
 - **The decision:** 4 of 5 proposals click the button literally labelled **"ENTER DATES FOR AVAILABILITY"**. ADM opens the campground's own page instead.
@@ -45,6 +53,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 #### 3. Zagreb: the named official is not the mayor
 
 ![Croatian Wikipedia, Zagreb administration section: ADM keeps reading (1 of 5); 4 of 5 answer that Joško Klisović is mayor](arm_results/killer_examples_20261204/zagreb.jpg)
+
+![zagreb: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/zagreb-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows one replayed draw after each action: the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
 
 - **Task (WebVoyager-style):** "Who is the current mayor of Zagreb, and what political party do they belong to?"
 - **The decision:** the Administration section names "Joško Klisović (SDP)", so 4 of 5 proposals answer immediately that he is the mayor. The one proposal ADM's labels favour keeps reading: "the president of the City Assembly might not be the same as the mayor."
@@ -68,6 +80,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 
 ![Ingush Wikipedia main page: lookahead pick searches the title (5% of proposals); 65% click the "ГӀАЛГӀАЙ МОТТ" link](arm_results/killer_examples_20261204/ingush.jpg)
 
+![ingush: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/ingush-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows the single unjudged continuation of each action: the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
+
 - **Task:** how many letters the current Ingush alphabet has, according to the "ГӀалгӀай мотт" article.
 - **The decision:** 65% of 60 sampled proposals click the link labelled **ГӀАЛГӀАЙ МОТТ**. The lookahead pick (5%) searches for the title instead.
 - **What happens:** the link opens a Wikipedia *project* page, where the majority path scrolls and never answers. The search reaches the real article and answers "48 letters".
@@ -79,6 +95,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 #### 5. Bohol (Cebuano Wikipedia): go back from the "right" article
 
 ![Cebuano Wikipedia "Bohol Island (pulo sa Pilipinas)": lookahead pick goes back (5%); 60% scroll down](arm_results/killer_examples_20261204/bohol.jpg)
+
+![bohol: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/bohol-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows the single unjudged continuation of each action: the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
 
 - **Task:** the area of Bohol Island in km², as stated on its Cebuano Wikipedia page.
 - **The decision:** the agent is already on "Bohol Island (pulo sa Pilipinas)", and 60% of proposals scroll on. The lookahead pick (5%) goes back.
@@ -92,6 +112,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 
 ![Bhojpuri Wikipedia main page: lookahead pick clicks the article counter (7%); 70% answer 9,342 immediately](arm_results/killer_examples_20261204/bhojpuri.jpg)
 
+![bhojpuri: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/bhojpuri-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows the single unjudged continuation of each action: the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
+
 - **Task:** how many articles the Bhojpuri Wikipedia has now.
 - **The decision:** 70% of proposals answer "9,342" from the main-page counter. The lookahead pick (7%) clicks the counter.
 - **What happens:** the click opens the live statistics page, which shows 9,370. The main-page figure is a cached value.
@@ -101,6 +125,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 #### 7. A long technical page: "Back to top" to reach section 17
 
 ![australiasevereweather.com storms page: lookahead pick clicks "Back to top" (10%); 73% keep scrolling down](arm_results/killer_examples_20261204/thunderstorm.jpg)
+
+![thunderstorm: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/thunderstorm-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows the single unjudged continuation of each action: the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
 
 - **Task:** the definition and characteristics of a "severe thunderstorm" on australiasevereweather.com.
 - **The decision:** deep in a long page, 73% of proposals keep scrolling down. The lookahead pick (10%) clicks **Back to top**, moving away from the content.
@@ -112,6 +140,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 
 ![PhET Build a Nucleus showing "Helium-2 does not form": ADM switches to adding neutrons (1 of 5); 4 of 5 press the proton button again](arm_results/killer_examples_20261204/phet.jpg)
 
+![phet: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/phet-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows one real episode after each action (matched at the identical screen): the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
+
 - **Task (Online-Mind2Web):** "Show me the result of a proton emission decay for a Beryllium nucleus with 4 protons and 2 neutrons in the simulation."
 - **The decision:** the agent has 2 protons and has pressed "add proton" repeatedly without effect. 4 of 5 proposals press it again, "more precisely". ADM (an ADM head) picks the proposal that adds neutrons first.
 - **What happens:** after that click, the proton button works in every matched episode, and they all reach Be-6 → proton emission → Li-5.
@@ -121,6 +153,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 #### 9. LeCun on Chinese Wikipedia: the answer is behind you
 
 ![Chinese Wikipedia 深度学习, scrolled deep: lookahead pick goes back (10%); 58% keep scrolling down](arm_results/killer_examples_20261204/lecun.jpg)
+
+![lecun: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/lecun-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows the single unjudged continuation of each action: the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
 
 - **Task:** the year Yann LeCun began applying backpropagation to neural networks, per the Chinese Wikipedia "深度学习" page.
 - **The decision:** the agent has scrolled past the relevant passage, and 58% of proposals keep scrolling down. The lookahead pick (10%) goes back.
@@ -132,6 +168,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 
 ![GSMArena compare page: ADM scrolls to the chart (1 of 5); 3 of 5 click "Specifications"](arm_results/killer_examples_20261204/gsmarena.jpg)
 
+![gsmarena: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/gsmarena-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows one real episode after each action (matched at the identical screen): the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
+
 - **Task (Online-Mind2Web):** "Compare the first and second most popular smartphones manufactured by Xiaomi and show the comparison chart."
 - **The decision:** 3 of 5 proposals click the **Specifications** link under a phone. ADM (the decoder) scrolls instead.
 - **What happens:** the link opens a single-phone page. The majority paths then rebuild the comparison and click the link again in a loop. Scrolling reaches the comparison chart already on the page, and the agent answers in 2 steps.
@@ -141,6 +181,10 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 #### 11. arXiv: stop repeating the dropdown that misfired
 
 ![arXiv home: ADM scrolls to the subject list (1 of 5); 4 of 5 reopen the subject dropdown](arm_results/killer_examples_20261204/arxiv-econ.jpg)
+
+![arxiv-econ: decision screen and the next three screens after ADM's pick (top) and the majority action (bottom)](arm_results/killer_examples_20261204/arxiv-econ-path.jpg)
+
+*Top: ADM's pick; bottom: the majority action. Each row follows one real episode after each action (matched at the identical screen): the decision screen, then the screens after the next three actions (each caption is the action taken from that screen), then the final answer.*
 
 - **Task (WebVoyager):** "On ArXiv, what categories does Economics include, and what are their abbreviations?"
 - **The decision:** the subject dropdown already sent the agent to the wrong archive once, and 4 of 5 proposals open it again. ADM (an ADM head) scrolls to the subject list on the homepage instead.
@@ -192,7 +236,7 @@ How these were found is described under [Method and limits](#adm-decision-exampl
 - Lookahead-label examples show what the training labels prefer, not a measured success rate.
 - No new rollouts were run for this page.
 
-**Files:** [annotated screenshots and script](arm_results/killer_examples_20261204/build_examples.py). The runtime candidate lists and dossiers (task-level, not published) are in `killer-examples-20261203/` on the project space.
+**Files:** [decision screenshots](arm_results/killer_examples_20261204/build_examples.py) and [next-screen strips](arm_results/killer_examples_20261204/build_paths.py) (scripts). The runtime candidate lists and dossiers (task-level, not published) are in `killer-examples-20261203/` on the project space.
 
 </details>
 
