@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Decision + next three screens for both sides of each qualitative example (2026-12-04).
 
-Row 1 follows one real episode after ADM's pick (a successful one), row 2 one after the majority action (a failed one).
+Panel 1 follows one real episode after ADM's pick (a successful one), panel 2 one after the majority action (a failed one),
+through to the final answer: every screen when the episode has at most 12, otherwise the first 4 and the last 7. The final
+screen, where the answer was read, is drawn at double size.
 Live examples use matched live episodes at the identical screen; branch/p16 examples use the replayed continuations of the
-fixed SFT actor. Column 1 is the decision screen; columns 2-4 are the screens after each subsequent action, captioned with that
-action. The episode's final answer and verdict close each row. Writes <name>-path.jpg next to this file.
+fixed SFT actor. Each screen is captioned with the action taken from it. Writes <name>-path.jpg next to this file.
 """
 import ast, base64, glob, io, json, re, textwrap
 from pathlib import Path
@@ -43,20 +44,46 @@ def mark(img, cs, color):
         if p:
             x, y = p[0] / 1000 * W, p[1] / 1000 * H; d.ellipse([x - 30, y - 30, x + 30, y + 30], outline=color, width=9); break
     return img
-def row(shots, caps, color, label, final):
-    """shots: decision + up to 3 next screens; caps: caption per shot."""
-    th = [s.resize((TW, int(s.size[1] * TW / s.size[0]))) for s in shots]
-    h = max(t.size[1] for t in th); fb = ImageFont.truetype(B, 17); fr = ImageFont.truetype(R, 16)
-    cap_h = 52; fin = textwrap.wrap(final, 150)[:2]
-    W = PAD + 4 * (TW + PAD); H = 34 + h + cap_h + 22 * len(fin) + 14
+def row(shots, caps, color, label, final, skipped=0, skip_at=None):
+    """Grid of screens (5 per line); the last screen spans two cells. skip_at: insert an ellipsis tile before that index."""
+    COLS, tw = 5, 372
+    tiles = [(s, c, 1) for s, c in zip(shots, caps)]
+    if skip_at is not None: tiles.insert(skip_at, (None, f"… {skipped} steps not shown …", 1))
+    tiles[-1] = (tiles[-1][0], tiles[-1][1], 2)
+    fb, fr = ImageFont.truetype(B, 15), ImageFont.truetype(R, 15)
+    lines, cur, used = [], [], 0
+    for t in tiles:
+        if used + t[2] > COLS: lines.append(cur); cur, used = [], 0
+        cur.append(t); used += t[2]
+    lines.append(cur)
+    def size(t):
+        s, _, span = t; w = tw * span + PAD * (span - 1)
+        return (w, int(s.size[1] * w / s.size[0])) if s is not None else (w, int(tw * 0.5625))
+    cap_h = 40; fin = textwrap.wrap(final, 190)[:3]
+    heights = [max(size(t)[1] for t in ln) + cap_h for ln in lines]
+    W = PAD + COLS * (tw + PAD); H = 34 + sum(heights) + 8 * len(lines) + 20 * len(fin) + 12
     c = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(c)
     d.rectangle([0, 0, W, 28], fill=color); d.text((PAD, 4), label, fill="white", font=ImageFont.truetype(B, 19))
-    for i, (t, cap) in enumerate(zip(th, caps)):
-        x = PAD + i * (TW + PAD); c.paste(t, (x, 34))
-        d.rectangle([x, 34, x + TW - 1, 34 + t.size[1] - 1], outline=color if i == 0 else (200, 200, 200), width=3 if i == 0 else 1)
-        for k, ln in enumerate(textwrap.wrap(cap, 48)[:2]): d.text((x, 34 + h + 4 + 20 * k), ln, fill=(20, 20, 20), font=fb if i == 0 else fr)
-    for k, ln in enumerate(fin): d.text((PAD, 34 + h + cap_h + 22 * k), ln, fill=(20, 20, 20), font=fr)
+    y, k = 34, 0
+    for ln, hh in zip(lines, heights):
+        x = PAD
+        for t in ln:
+            s, cap, span = t; w, h = size(t)
+            if s is None:
+                d.rectangle([x, y, x + w, y + h], fill=(240, 240, 240)); d.text((x + 20, y + h // 2 - 8), cap, fill=(80, 80, 80), font=fb)
+            else:
+                c.paste(s.resize((w, h)), (x, y))
+                first = k == 0
+                d.rectangle([x, y, x + w - 1, y + h - 1], outline=color if (first or span == 2) else (200, 200, 200), width=3 if (first or span == 2) else 1)
+                for j, l2 in enumerate(textwrap.wrap(cap, 44 * span)[:2]): d.text((x, y + h + 3 + 18 * j), l2, fill=(20, 20, 20), font=fb if (first or span == 2) else fr)
+            k += 1; x += w + PAD
+        y += hh + 8
+    for j, l2 in enumerate(fin): d.text((PAD, y + 20 * j), l2, fill=(20, 20, 20), font=fr)
     return c
+def trim(frames):
+    """frames: list of (img, caption). Keep all if <= 12, else first 4 + last 7."""
+    if len(frames) <= 12: return frames, 0, None
+    return frames[:4] + frames[-7:], len(frames) - 11, 4
 def stack(rows, name):
     W = max(r.size[0] for r in rows); H = sum(r.size[1] for r in rows) + 10
     c = Image.new("RGB", (W, H), "white"); y = 0
@@ -73,13 +100,19 @@ def episode(f, turn):
     return x, s["images"], acts
 def live_side(f, turn, color, label):
     x, imgs, acts = episode(f, turn)
-    shots = [mark(img64(imgs[turn]), acts.get(turn, []), color)]; caps = [f"Decision: {describe(acts.get(turn, []))}"]
-    for k in range(1, 4):
-        t = turn + k
-        if t < len(imgs) and img64(imgs[t]) is not None: shots.append(img64(imgs[t])); caps.append(f"Next action: {describe(acts.get(t, []))}" if t in acts else "End")
-    last = max(acts) if acts else turn; fin = answer(acts.get(last, [])) or f"(no answer; ended: {x.get('terminate_reason')})"
+    last = max(acts) if acts else turn
+    frames = []
+    for t in range(turn, min(last, len(imgs) - 1) + 1):
+        im = img64(imgs[t])
+        if im is None: continue
+        a = acts.get(t, [])
+        if t == turn: frames.append((mark(im, a, color), f"Decision: {describe(a)}"))
+        elif t == last and answer(a): frames.append((im, f"Final screen (step {t - turn}): answer read here"))
+        else: frames.append((im, f"Step {t - turn}: {describe(a)}"))
+    frames, skipped, at = trim(frames)
+    fin = answer(acts.get(last, [])) or f"(no answer; ended: {x.get('terminate_reason')})"
     verdict = "judged SUCCESS" if x.get("reward") == 1 else "judged FAILURE"
-    return row(shots, caps, color, label, f"Final answer ({verdict}, {len(acts) - turn} more steps): {fin}")
+    return row([a for a, _ in frames], [b for _, b in frames], color, label, f"Final answer ({verdict}, {last - turn + 1} actions from the decision): {fin}", skipped, at)
 LIVE = {"carnival": ("0a0fa834ce41b5297c6474293383759d", 3, "arm5-2ed62dd7c4dc"), "recreation": ("c09721cc937d4dcfb391a0bc2c574b28", 1, "head5-8b28e54a228f"),
         "phet": ("1ab384fb3a791edfb410213cc6b82151", 19, "head5-f1defdcdfc85"), "gsmarena": ("47bfe8a7e0e4e7efc837287b407fbe90", 7, "arm5-c5ec9b4862f6"),
         "arxiv-econ": ("ArXiv--27", 3, "head5-91e7a5a67417")}
@@ -88,8 +121,8 @@ for name, (task, turn, slug) in LIVE.items():
     ok = lambda f: json.load(open(f)).get("reward") == 1
     g = next((f for f in r["minority"]["files"] if ok(f)), r["minority"]["files"][0])
     b = next((f for f in r["majority"]["files"] if not ok(f)), r["majority"]["files"][0])
-    stack([live_side(g, turn, PURPLE, f"ADM pick (1 of 5 proposals) — one real episode"),
-           live_side(b, turn, GRAY, f"Majority ({r['majority_size']} of 5 proposals) — one real episode")], name)
+    stack([live_side(g, turn, PURPLE, f"ADM pick (1 of 5 proposals) — one real episode, to the end"),
+           live_side(b, turn, GRAY, f"Majority ({r['majority_size']} of 5 proposals) — one real episode, to the end")], name)
 # ---------------- replayed continuations (branch: Zagreb; p16) ----------------
 def cont_side(rec, depth, decision_img, color, label, judged):
     arr = json.load(open(rec["file"])).get("images") or []
@@ -101,19 +134,21 @@ def cont_side(rec, depth, decision_img, color, label, judged):
             try: out.append({"name": n, "arguments": ast.literal_eval("{" + rest) if rest else {}})
             except (ValueError, SyntaxError): out.append({"name": n, "arguments": {}})
         return out
-    a0 = parse(tr[0]) if tr else []
-    shots = [mark(decision_img, a0, color)]; caps = [f"Decision: {describe(a0)}"]
-    for k in range(1, 4):
-        if depth + k < len(arr) and k < len(tr) + 1:
-            im = img64(arr[depth + k])
-            if im is None: break
-            shots.append(im); caps.append(f"Next action: {describe(parse(tr[k]))}" if k < len(tr) else "End")
+    frames = []
+    for k, t in enumerate(tr):
+        a = parse(t)
+        if k == 0: frames.append((mark(decision_img, a, color), f"Decision: {describe(a)}")); continue
+        if depth + k >= len(arr): break
+        im = img64(arr[depth + k])
+        if im is None: break
+        frames.append((im, f"Final screen (step {k}): answer read here" if answer(a) else f"Step {k}: {describe(a)}"))
+    frames, skipped, at = trim(frames)
     fa = None
     for t in reversed(tr):
         fa = answer(parse(t))
         if fa: break
     v = ("judged SUCCESS" if rec.get("reward") == 1 else "judged FAILURE") if judged else "not judged"
-    return row(shots, caps, color, label, f"Final answer ({v}, {rec.get('steps_after')} steps): {fa or '(none within the continuation)'}")
+    return row([a for a, _ in frames], [b for _, b in frames], color, label, f"Final answer ({v}, {rec.get('steps_after')} actions from the decision): {fa or '(none within the continuation)'}", skipped, at)
 s2 = [json.loads(l) for l in open(K / "stage2.jsonl")]
 zs = "f57b9c8bf03abf28d75a171c42a0a110"
 zg = next(x for x in s2 if x["state"] == zs and x["action"] == 1 and x.get("reward") == 1)
