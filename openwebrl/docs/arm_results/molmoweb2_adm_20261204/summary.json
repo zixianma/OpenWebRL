@@ -106,7 +106,7 @@
   }
  },
  "ai2_judge_baseline_100step": {
-  "note": "Ai2's own judges (all screenshots; WebVoyager/DeepShop GPT-4o on answered episodes, OM2W WebJudge gpt-6-luna since o4-mini is retired); one pass",
+  "note": "Ai2's own judges (all screenshots; WebVoyager/DeepShop GPT-4o on answered episodes, OM2W WebJudge gpt-6-luna, which is what Ai2 reports with); one pass. Superseded by ai2judge_summary.json (3 passes, all episodes). Corrected 2026-12-05: an earlier note said Ai2 used o4-mini.",
   "overall": {
    "webvoyager": 0.711,
    "online_mind2web": 0.393,

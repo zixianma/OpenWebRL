@@ -1,0 +1,8 @@
+{"date": "2026-12-04", "what": "MolmoWeb2-9B + LoRA ADM (Luna K=3, 6,859 panels / 879 states / 563 tasks, rank 32, 2 epochs), N=5 at T0.7/p0.8, greedy ADM; 100 steps, 1 run; same-day 9B baseline; our judges",
+ "paired_on_common_completed": {"webvoyager": {"n": 408, "base": 0.762, "adm": 0.826, "diff_pp": [6.4, 2.2, 10.5], "adm_only": 52, "base_only": 26, "sign_p": 0.004},
+   "online_mind2web": {"n": 208, "base": 0.721, "adm": 0.803, "diff_pp": [8.2, 1.9, 14.4], "adm_only": 32, "base_only": 15, "sign_p": 0.019},
+   "deepshop": {"n": 96, "base": 0.552, "adm": 0.677, "diff_pp": [12.5, 3.1, 21.9], "adm_only": 18, "base_only": 6, "sign_p": 0.023},
+   "mean_diff_pp": [9.0, 5.0, 13.2]},
+ "adm_full": {"overall": {"webvoyager": 0.592, "online_mind2web": 0.640, "deepshop": 0.447}, "valid_only": {"webvoyager": 0.813, "online_mind2web": 0.780, "deepshop": 0.670},
+   "valid": {"webvoyager": 433, "online_mind2web": 246, "deepshop": 100}, "never_ran": {"webvoyager": 159, "online_mind2web": 54, "deepshop": 50}},
+ "caveats": ["ADM top-ups capped at ~7.6 H200-h: ~260 tasks never ran (WebVoyager tail sites)", "baseline context overflows (~13%) excluded from the paired set; ADM had ~0.5% overflows", "1 run each"]}

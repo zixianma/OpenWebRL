@@ -3,44 +3,59 @@
 Figure labels use **Mean success (%)** for benchmark aggregates and **Success (%)** for individual benchmarks. Validity denominators and benchmark weighting are specified in captions.
 
 <a id="molmoweb2-4b-adm-20261204"></a>
-## MolmoWeb2-4B with its own LoRA ADM: 100 steps, first repeat
+<a id="molmoweb2-adm-20261205"></a>
+## MolmoWeb2-4B and -9B with their own LoRA ADMs (100 steps)
 
-**A LoRA ADM trained on MolmoWeb2-4B's own branch panels raises mean overall success from 55.0% to 61.3% (+6.3 pp, paired 95% CI +2.6 to +9.9).** All three benchmarks improve; DeepShop gains most. One run per condition, and the baseline ran the day before (December 3 vs December 4), so site drift is not controlled.
+**A LoRA ADM trained on each MolmoWeb2 actor's own branch panels improves best-of-5 selection at both sizes, more at 9B: +3.4 pp (4B) and +6.5 pp (9B) mean success with Ai2's own judges, +6.3 / +9.0 pp with our judges.** Paired over tasks within one setup (Ai2's MolmoWeb harness, local browsers, same exported tasks); one run per condition. Both adapters are public: [`molmoweb2-4b-lora-luna-k3`](https://huggingface.co/zixianma/action-selection-heads/tree/main/molmoweb2-4b-lora-luna-k3), [`molmoweb2-9b-lora-luna-k3`](https://huggingface.co/zixianma/action-selection-heads/tree/main/molmoweb2-9b-lora-luna-k3).
 
-| Benchmark | Baseline valid-only | ADM valid-only | Baseline overall | ADM overall | ADM − baseline, overall (95% CI) |
-|---|---:|---:|---:|---:|---:|
-| WebVoyager | 65.8% | 69.8% | 65.4% | 69.2% | +3.9 (+0.0, +7.7) |
-| Online-Mind2Web | 59.2% | 64.3% | 55.7% | 60.0% | +4.3 (−0.7, +9.3) |
-| DeepShop | 44.6% | 55.8% | 44.0% | 54.7% | +10.7 (+2.0, +19.3) |
-| **Mean** | **56.5%** | **63.3%** | **55.0%** | **61.3%** | **+6.3 (+2.6, +9.9)** |
+| ADM − plain actor (pp, 95% CI) | WebVoyager | Online-Mind2Web | DeepShop | Mean |
+|---|---:|---:|---:|---:|
+| 4B, Ai2's judges (3 passes) | +1.9 | −0.0 | +8.3 | **+3.4 [+0.2, +6.8]** |
+| 4B, our judges | +3.9 | +4.3 | +10.7 | **+6.3 [+2.6, +9.9]** |
+| 9B, Ai2's judges (3 passes) | +5.0 | +6.7 | +7.6 | **+6.5 [+3.0, +10.0]** |
+| 9B, our judges | +6.4 | +8.2 | +12.5 | **+9.0 [+5.0, +13.2]** |
 
-| Benchmark | Condition | Successes | Valid | Total |
-|---|---|---:|---:|---:|
-| WebVoyager | Baseline | 389 | 591 | 595 |
-| WebVoyager | ADM | 412 | 590 | 595 |
-| Online-Mind2Web | Baseline | 167 | 282 | 300 |
-| Online-Mind2Web | ADM | 180 | 280 | 300 |
-| DeepShop | Baseline | 66 | 148 | 150 |
-| DeepShop | ADM | 82 | 147 | 150 |
+| Paired tasks | WebVoyager | Online-Mind2Web | DeepShop |
+|---|---:|---:|---:|
+| 4B (Ai2's judges / ours) | 590 / 595 | 277 / 300 | 145 / 150 |
+| 9B (both judges, tasks both conditions completed) | 408 | 208 | 96 |
 
-Overall success divides successes by all tasks (unfinished or errored episodes count as failures); valid-only divides by valid episodes. Confidence intervals are paired percentile bootstraps over tasks (10,000 resamples; benchmarks resampled independently for the mean). Picking one of five i.i.d. samples at random is distributed like a single sample, so the single-sample baseline doubles as the random-selection control.
+4B: the plain actor ran the day before the ADM (site drift not controlled). 9B: same day, but about 260 ADM tasks never ran (capped compute) and the baseline's context-length overflows (~13% of episodes; the ADM run had ~0.5%) are excluded, so the 9B pair covers 712 of 1,045 tasks. Ai2's judges are stricter than ours on Online-Mind2Web (WebJudge with GPT-6 Luna vs our final-screenshot GPT-5.6 Terra), where the 4B gain vanishes.
 
-[Counts, settings, data and training summary](arm_results/molmoweb2_adm_20261204/summary.json).
+**Absolute success stays well below Ai2's reported numbers, even with their judges and their browser.** Overall success with Ai2's judges (3 passes; errored or unrun episodes count as failures):
+
+| Condition | WebVoyager | Online-Mind2Web | DeepShop | Mean |
+|---|---:|---:|---:|---:|
+| 4B plain (local) | 71.5% | 38.0% | 52.7% | 54.1% |
+| 4B + ADM (local) | 73.6% | 37.3% | 60.0% | 57.0% |
+| 9B plain (local) | 66.3% | 35.3% | 49.1% | 50.3% |
+| 9B + ADM (local)\* | 61.5% | 43.4% | 48.9% | 51.3% |
+| 9B + ADM (Ai2 setup: Browser Use stealth, Ai2 tasks, reruns) | 79.3% | 51.6% | 44.4% | 58.4% |
+| Ai2 reported, 4B plain | 89.1% | 60.3% | 62.4% | 70.6% |
+| Ai2 reported, 9B plain | 88.5% | 66.8% | 65.8% | 73.7% |
+
+\*About 260 tasks never ran; compare the 9B conditions through the paired table above. A same-setup stealth run of plain 9B is in progress. On the tasks both completed, the stealth and local 9B + ADM runs score the same (WebVoyager −1.1 [−5.1, +3.0], Online-Mind2Web +0.4 [−5.7, +6.7], DeepShop −0.9 [−10.8, +9.0] pp): the browser changes how many episodes finish, not per-task success.
+
+[4B ADM vs plain, our judges](arm_results/molmoweb2_adm_20261204/summary.json) · [9B ADM vs plain, our judges](arm_results/molmoweb2_adm_20261204/summary_9b.json) · [All four local conditions, Ai2's judges](arm_results/molmoweb2_adm_20261204/ai2judge_summary.json) · [9B + ADM on Ai2's setup](arm_results/molmoweb2_adm_20261204/stealth_9b_adm_ai2judge.json)
 
 <details>
-<summary>Protocol, data, training, ADM behaviour and comparability with Ai2's reported numbers</summary>
+<summary>Protocol, data, training, ADM behaviour, judges, compute and corrections</summary>
 
-**Evaluation.** Ai2's MolmoWeb harness (allenai/molmoweb `9c1b1c0`, `molmoweb2` agent, local Playwright `simple` env, 8 browsers, 100 steps, no reruns) on our exported 595 WebVoyager / 300 Online-Mind2Web / 150 DeepShop tasks, actor `allenai/molmoweb2_4B` at revision `9730f89` served by vLLM 0.19.1 at the harness's T 0.7 / top-p 0.8. With the ADM, each step samples five actor replies from the same request; when they do not all propose the same action, the LoRA (served on the same vLLM) picks one greedily from a Piotr-style selection prompt (last five actions with thoughts, task, URL, screenshot, five candidates). Grading uses our judges on the final screenshot: GPT-4o for WebVoyager and DeepShop, gpt-5.6-terra for Online-Mind2Web.
+**Evaluation.** Ai2's MolmoWeb harness (allenai/molmoweb `9c1b1c0`, `molmoweb2` agent), actors `allenai/molmoweb2_4B` (`9730f89`) and `allenai/molmoweb2_9B` (`80c62b3`) on vLLM 0.19.1 at the harness's temperature 0.7 / top-p 0.8, 100 steps. Local runs: Playwright `simple` env, our exported 595 WebVoyager / 300 Online-Mind2Web / 150 DeepShop tasks, no automatic reruns (top-ups ran only tasks a job's time limit cut off). With the ADM, each step samples five actor replies from the same request; when they do not all propose the same action, the LoRA (same vLLM server) picks one greedily from a Piotr-style selection prompt (last five actions with thoughts, task, URL, screenshot, five candidates). Picking one of five i.i.d. samples at random is distributed like a single sample, so the plain actor is the random-selection control.
 
-**Data.** MolmoWeb2-4B branched on the 897-task Recipe 3 training pool (no exact-text overlap with the three benchmarks): 80 proposals per state cut into 16 five-draw panels; up to ten distinct targets executed per state, each followed by three actor lookahead steps, with prefix replays checked by host + path and screenshot dHash. 1,125 states give 9,388 panels with every draw executed, labelled by gpt-6-luna with Recipe 3's K = 3 lookahead (k3p) prompt ($32.11, no refusals). Training uses ties-all examples: 19,033 from 613 tasks, with 25 tasks held out.
+**Ai2 setup (stealth).** Browser Use cloud browsers with residential proxies off (Ai2's default), Ai2's own task files (WebVoyager date-refreshed and starting at `about:blank`), per-task timeout 3,600 s and session timeout 60 min (Ai2 defaults 1,800 s / 15 min; raised because 9B + ADM episodes averaged ~19 min), and one rerun round of errored or unstarted tasks (Ai2's runner allows up to five). Remaining failures are mostly early `TargetClosedError` browser closures (DeepShop: 43 of 150 tasks without a clean episode).
 
-**Training.** Recipe 3's LoRA recipe (rank 32, alpha 64, 2 epochs, learning rate 1e-4, effective batch 16, frozen vision tower) on Ai2's LlamaFactory setup (`qwen3_5` template, thinking off, native 1280×720 screenshots). Held-out loss rose in epoch 2 (0.206 at 0.17 epochs, 0.221 at 1 epoch, 0.260 at 2 epochs); the final checkpoint was evaluated.
+**Judges.** Ours: GPT-4o (WebVoyager, DeepShop) and GPT-5.6 Terra (Online-Mind2Web) on the final screenshot only, one pass. Ai2's: GPT-4o on every step's screenshot (WebVoyager, DeepShop) and WebJudge with GPT-6 Luna (Online-Mind2Web), three passes averaged per task, all episodes. OpenAI organization rate limits left some WebJudge verdicts empty; they were rejudged until every episode had three verdicts.
 
-**ADM behaviour.** 36,143 of 41,257 steps (88%) called the ADM; every reply parsed. It picked candidate 1 in 48% of calls, mostly because duplicate proposals of the most common action usually include the first slot.
+**Correction.** The earlier version of this section said Ai2's Online-Mind2Web numbers used WebJudge with o4-mini. Ai2's README states GPT-6 Luna; the o4-mini line came from an outdated passage of their benchmark README. Online-Mind2Web results with Ai2's judges above are therefore like-for-like with their reported numbers.
 
-**Compute.** Collection 8.7, training 4.7 and ADM evaluation 14.2 H200-hours.
+**Data.** Each actor branched on the 897-task Recipe 3 training pool (no exact-text overlap with the benchmarks): 80 proposals per state cut into 16 five-draw panels; up to ten distinct targets executed per state, each followed by three actor lookahead steps, with prefix replays checked by host + path and screenshot dHash. Panels with every draw executed were labelled by GPT-6 Luna with Recipe 3's K = 3 lookahead (k3p) prompt. 4B: 9,388 panels / 1,125 states ($32.11); 9B: 6,859 panels / 879 states ($23.53).
 
-**Comparability with Ai2.** Ai2 reports 89.1% / 60.3% / 62.4% (WebVoyager / Online-Mind2Web / DeepShop) with Browser Use and three judge passes. Re-grading our baseline with Ai2's own judges gives 71.1% / 39.3% / 52.7%. Their WebJudge model, o4-mini, is retired, so Online-Mind2Web used gpt-6-luna, which is much stricter. Rerunning the 81 WebVoyager tasks whose wording differs from Ai2's file raises WebVoyager to 72.9% under their judge. The remaining gap is mostly the browser and harness, so these numbers compare conditions within our setup, not against Ai2's table.
+**Training.** Recipe 3's LoRA recipe (rank 32, alpha 64, dropout 0.05, frozen vision tower, 2 epochs, learning rate 1e-4, effective batch 16, seed 42) on Ai2's LlamaFactory setup (`qwen3_5` template, thinking off, 1280×720 screenshots); ties-all examples (19,033 for 4B). Held-out loss rose in epoch 2 at both sizes (4B 0.206 → 0.260, 9B 0.209 → 0.266); the final checkpoints were evaluated.
+
+**ADM behaviour.** 4B: 88% of 41,257 steps called the ADM, every reply parsed. 9B: every call parsed; context-length overflows (prompt over 65,536 tokens) fell from ~13% of baseline episodes to ~0.5%.
+
+**Compute.** 4B: collection 8.7, training 4.7, ADM evaluation 14.2 H200-hours. 9B: collection ~10, training 5.2, baseline ~17 and ADM evaluation ~28 H200-hours including top-ups; 9B + ADM on Ai2's setup ~25 H200-hours.
 
 </details>
 

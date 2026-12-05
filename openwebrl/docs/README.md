@@ -1,6 +1,6 @@
 # OpenWebRL project documentation
 
-[MolmoWeb2-4B + its own LoRA ADM at 100 steps: +6.3 pp mean success over the plain model (paired 95% CI +2.6 to +9.9), data, training and comparability with Ai2's numbers](ARM_FINAL_RESULTS.md#molmoweb2-4b-adm-20261204).
+[MolmoWeb2-4B and -9B + their own LoRA ADMs at 100 steps: +3.4 / +6.5 pp mean success with Ai2's judges (+6.3 / +9.0 with ours), absolute numbers vs Ai2's table, 9B + ADM on Ai2's stealth setup](ARM_FINAL_RESULTS.md#molmoweb2-adm-20261205).
 
 [SFT 4B and RL 8B + Luna N5 at temperature 1.0: completed three repeats on all three benchmarks, with per-seed counts and Terra-judged overall and valid-only success](ARM_FINAL_RESULTS.md#openwebrl-luna-n5-t1-three-repeats-20261111).
 

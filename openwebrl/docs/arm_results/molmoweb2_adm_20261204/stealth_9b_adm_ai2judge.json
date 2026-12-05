@@ -1,0 +1,23 @@
+{
+ "webvoyager": {
+  "overall": 0.792717086834734,
+  "valid_only": 0.8260361938120256,
+  "completed": 571,
+  "incomplete_verdicts": 0,
+  "ai2_reported": 0.885
+ },
+ "online_mind2web": {
+  "overall": 0.5155555555555557,
+  "valid_only": 0.537037037037037,
+  "completed": 288,
+  "incomplete_verdicts": 0,
+  "ai2_reported": 0.6679999999999999
+ },
+ "deepshop": {
+  "overall": 0.44444444444444436,
+  "valid_only": 0.6230529595015576,
+  "completed": 107,
+  "incomplete_verdicts": 0,
+  "ai2_reported": 0.6579999999999999
+ }
+}
